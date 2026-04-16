@@ -1,4 +1,5 @@
 import io
+import logging
 import zipfile
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from app.core.template_scanner import scan_placeholders
 from app.models.schemas import GenerateRequest
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 @router.post("/generate")
@@ -33,6 +35,11 @@ async def generate_documents(request: GenerateRequest) -> StreamingResponse:
 
         template_wb = load_workbook(template_path)
         placeholders = scan_placeholders(template_wb.worksheets[0])
+        
+        # 记录扫描到的占位符信息，便于调试
+        field_names = list(set(p.field_name for p in placeholders))
+        logger.info(f"扫描到 {len(placeholders)} 个占位符，字段: {field_names}")
+        logger.info(f"人员数据包含字段: {list(request.people[0].keys()) if request.people else []}")
 
         workbook = build_workbook(
             template_path=str(template_path),

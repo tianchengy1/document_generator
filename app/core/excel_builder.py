@@ -22,7 +22,7 @@ def build_workbook(
     if not template_file.exists():
         raise TemplateNotFoundError(f"模板文件不存在: {template_path}")
 
-    template_wb = load_workbook(template_file)
+    template_wb = load_workbook(template_file, data_only=True)
     template_sheet = template_wb.worksheets[0]
 
     output_wb = Workbook()
@@ -58,6 +58,9 @@ def copy_sheet_format(source: Worksheet, target: Worksheet) -> None:
         for source_cell in row:
             target_cell = target.cell(row=source_cell.row, column=source_cell.column)
             _copy_cell_style(source_cell, target_cell)
+            # Also copy the cell value (needed for label columns like A)
+            if source_cell.value is not None:
+                target_cell.value = source_cell.value
 
 
 def _copy_cell_style(source_cell: Cell, target_cell: Cell) -> None:
@@ -88,13 +91,13 @@ def fill_placeholders(
             else:
                 missing_fields.add(field_name)
                 if strategy == "keep":
-                    replacement = f"${{{field_name}}}"
+                    replacement = f"{{{field_name}}}"
                 elif strategy == "error":
                     continue
                 else:
                     replacement = ""
 
-            value = value.replace(f"${{{field_name}}}", replacement)
+            value = value.replace(f"{{{field_name}}}", replacement)
 
         if strategy == "error" and missing_fields:
             raise MissingFieldError(sorted(missing_fields))

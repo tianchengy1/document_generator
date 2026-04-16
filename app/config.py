@@ -8,10 +8,10 @@ class Settings:
     TEMPLATE_DIR: Path = BASE_DIR / "templates"
     OUTPUT_DIR: Path = BASE_DIR / "outputs"
 
-    SCAN_MAX_ROW: int = 100
-    SCAN_MAX_COL: int = 10
+    SCAN_MAX_ROW: int = 200
+    SCAN_MAX_COL: int = 50
 
-    PLACEHOLDER_PATTERN: str = r"\$\{([^}]+)\}"
+    PLACEHOLDER_PATTERN: str = r"\{([^}]+)\}"
     MISSING_FIELD_STRATEGY: str = "empty"
 
     LIBREOFFICE_PATH: str = ""

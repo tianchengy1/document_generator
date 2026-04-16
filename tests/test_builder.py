@@ -17,9 +17,9 @@ def _create_template(path: Path) -> None:
     ws.column_dimensions["B"].width = 18
     ws.row_dimensions[1].height = 20
     ws.merge_cells("A2:B2")
-    ws["A1"] = "${姓名}"
-    ws["B1"] = "岗位:${岗位}"
-    ws["A2"] = "${备注}"
+    ws["A1"] = "{姓名}"
+    ws["B1"] = "岗位:{岗位}"
+    ws["A2"] = "{备注}"
     ws["A3"] = "表头"
     ws["A3"].border = Border(left=Side(style="thin"))
     wb.save(path)
@@ -79,7 +79,7 @@ def test_missing_field_keep_strategy(tmp_path: Path):
     settings.MISSING_FIELD_STRATEGY = "keep"
     try:
         wb = build_workbook(str(template), [{"姓名": "张三"}], placeholders)
-        assert wb["01"]["B1"].value == "岗位:${岗位}"
+        assert wb["01"]["B1"].value == "岗位:{岗位}"
     finally:
         settings.MISSING_FIELD_STRATEGY = old
 
@@ -119,3 +119,16 @@ def test_long_text_row_height(tmp_path: Path):
     ws = wb["01"]
     base_height = 20
     assert (ws.row_dimensions[2].height or base_height) >= base_height
+
+
+def test_label_column_copied(tmp_path: Path):
+    """Verify that non-placeholder cells (label columns like A) are copied."""
+    template = tmp_path / "template.xlsx"
+    _create_template(template)
+    placeholders = scan_placeholders(load_workbook(template).worksheets[0])
+    wb = build_workbook(str(template), _sample_people(), placeholders)
+    ws = wb["01"]
+    # A3 is a label cell ("表头") that should be copied
+    assert ws["A3"].value == "表头"
+    # A2 has a placeholder, so it should be filled (not the label)
+    assert ws["A2"].value == "短备注"
